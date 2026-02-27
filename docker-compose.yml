@@ -1,0 +1,29 @@
+services:
+  nginx:
+    image: nginx:stable
+    container_name: mynginx
+    ports:
+      - 80:80
+    restart: unless-stopped
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - webnet
+    depends_on:
+      web:
+        condition: service_healthy
+
+  web:
+    container_name: web
+    build: ./backend
+    networks:
+      - webnet
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+networks:
+  webnet:
+    driver: bridge
